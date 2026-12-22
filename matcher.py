@@ -123,14 +123,10 @@ def main():
                 print("false", flush=True)
 
         except Exception as error:
-
             print(
-                f"Matching error: {error}",
-                file=sys.stderr,
+                f"ERROR|Matching error: {error}",
                 flush=True
             )
-
-            print("ERROR", flush=True)
 
 
 if __name__ == "__main__":

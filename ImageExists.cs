@@ -55,6 +55,13 @@ namespace ImageExists
         }
         // Register cleanup when the application shuts down.
 
+        private class PythonMatchingException : Exception
+        {
+            public PythonMatchingException(string message)
+                : base(message)
+            {
+            }
+        }
         static ImageExists()
         {
             sdkComponentName = "Image Exists";
@@ -127,16 +134,17 @@ namespace ImageExists
 
                 // 1. Locate the required files.
 
-                string projectDirectory =
-                    AppDomain.CurrentDomain.BaseDirectory;
+                string activityDirectory = Path.GetDirectoryName(
+                    typeof(ImageExists).Assembly.Location
+                );
 
                 string screenshotExecutable = Path.Combine(
-                    projectDirectory,
+                    activityDirectory,
                     "ScreenshotTool.exe"
                 );
 
                 string matcherPath = Path.Combine(
-                    projectDirectory,
+                    activityDirectory,
                     "matcher.py"
                 );
 
@@ -232,6 +240,12 @@ namespace ImageExists
                     {
                         Result = false;
                     }
+                    else if (output.StartsWith("ERROR|", StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new PythonMatchingException(
+                            output.Substring("ERROR|".Length)
+                        );
+                    }
                     else
                     {
                         throw new Exception(
@@ -239,10 +253,15 @@ namespace ImageExists
                         );
                     }
                 }
+                catch (PythonMatchingException)
+                {
+                    // An ordinary matching error occurred.
+                    // Keep the Python process running.
+                    throw;
+                }
                 catch
                 {
-                    // Stop a failed matcher so it can be restarted next time.
-
+                    // Stop the matcher if communication or execution failed.
                     StopMatcher();
 
                     throw;
@@ -291,6 +310,7 @@ namespace ImageExists
                 RedirectStandardError = true,
                 CreateNoWindow = true
             };
+            matcherInfo.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
 
             Process process = new Process
             {
@@ -337,8 +357,15 @@ namespace ImageExists
 
                 // Register the process only after successful startup.
                 matcherProcess = process;
-                matcherInput = process.StandardInput;
-                matcherOutput = process.StandardOutput;
+                matcherInput = new StreamWriter(
+                    process.StandardInput.BaseStream,
+                    new System.Text.UTF8Encoding(false)
+                );
+
+                matcherOutput = new StreamReader(
+                    process.StandardOutput.BaseStream,
+                    System.Text.Encoding.UTF8
+                );
 
                 // Continuously drain Python's error output.
                 _ = Task.Run(async () =>
