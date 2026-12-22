@@ -35,12 +35,9 @@ def read_image(image_path):
         return image
 
     except Exception as error:
-        print(
-            f"Could not read image: {error}",
-            file=sys.stderr,
-            flush=True
-        )
-        return None
+    raise ValueError(
+        f"Could not read image: {error}"
+    ) from error
 
 
 def match_images(screenshot_path, template_path):
