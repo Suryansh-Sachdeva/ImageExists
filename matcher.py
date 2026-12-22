@@ -32,12 +32,15 @@ def read_image(image_path):
             cv2.IMREAD_GRAYSCALE
         )
 
+        if image is None:
+            raise ValueError("OpenCV could not decode the image.")
+
         return image
 
     except Exception as error:
-    raise ValueError(
-        f"Could not read image: {error}"
-    ) from error
+        raise ValueError(
+            f"Could not read image: {error}"
+        ) from error
 
 
 def match_images(screenshot_path, template_path):
