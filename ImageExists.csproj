@@ -31,21 +31,26 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="LTools.Common">
-      <HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="LTools.Dto">
-      <HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Dto.dll</HintPath>
-    </Reference>
-    <Reference Include="LTools.Enums">
-      <HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Enums.dll</HintPath>
-    </Reference>
-    <Reference Include="LTools.Scripting">
-      <HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Scripting.dll</HintPath>
-    </Reference>
-    <Reference Include="LTools.SDK">
-      <HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.SDK.dll</HintPath>
-    </Reference>
+	<Reference Include="LTools.Common">
+		<HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Common.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+	<Reference Include="LTools.Dto">
+		<HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Dto.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+	<Reference Include="LTools.Enums">
+		<HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Enums.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+	<Reference Include="LTools.Scripting">
+		<HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.Scripting.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
+	<Reference Include="LTools.SDK">
+		<HintPath>..\..\..\..\..\Program Files\Primo\Primo Studio x64\LTools.SDK.dll</HintPath>
+		<Private>False</Private>
+	</Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System" />

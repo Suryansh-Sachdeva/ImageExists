@@ -48,8 +48,11 @@ namespace ScreenshotTool
         [DllImport("gdi32.dll")]
         private static extern bool DeleteDC(IntPtr hdc);
 
-        private const int SM_CXSCREEN = 0;
-        private const int SM_CYSCREEN = 1;
+        private const int SM_XVIRTUALSCREEN = 76;
+        private const int SM_YVIRTUALSCREEN = 77;
+        private const int SM_CXVIRTUALSCREEN = 78;
+        private const int SM_CYVIRTUALSCREEN = 79;
+
         private const int SRCCOPY = 0x00CC0020;
 
         static int Main(string[] args)
@@ -81,8 +84,13 @@ namespace ScreenshotTool
             {
                 //Get screen dimensions
 
-                int width = GetSystemMetrics(SM_CXSCREEN);
-                int height = GetSystemMetrics(SM_CYSCREEN);
+                // Get virtual desktop dimensions.
+
+                int x = GetSystemMetrics(SM_XVIRTUALSCREEN);
+                int y = GetSystemMetrics(SM_YVIRTUALSCREEN);
+
+                int width = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+                int height = GetSystemMetrics(SM_CYVIRTUALSCREEN);
 
                 if (width <= 0 || height <= 0)
                 {
@@ -132,7 +140,7 @@ namespace ScreenshotTool
                     0, 0,
                     width, height,
                     sourceDC,
-                    0, 0,
+                    x, y,
                     SRCCOPY);
 
                 if (!success)

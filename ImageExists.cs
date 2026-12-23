@@ -81,6 +81,22 @@ namespace ImageExists
                 },
                 new WFHelper.PropertiesItem
                 {
+                    PropName = nameof(Threshold),
+                    ToolTip = "Minimum matching confidence threshold (0.0 to 1.0).",
+                    PropertyType = WFHelper.PropertiesItem.PropertyTypes.SCRIPT,
+                    EditorType = ScriptEditorTypes.NONE,
+                    DataType = typeof(double)
+                },
+                new WFHelper.PropertiesItem
+                {
+                    PropName = nameof(Grayscale),
+                    ToolTip = "Whether to compare images in grayscale.",
+                    PropertyType = WFHelper.PropertiesItem.PropertyTypes.SCRIPT,
+                    EditorType = ScriptEditorTypes.NONE,
+                    DataType = typeof(bool)
+                },
+                new WFHelper.PropertiesItem
+                {
                     PropName = nameof(ResultVariable),
                     ToolTip = "Select the Boolean workflow variable to store the result.",
                     PropertyType = WFHelper.PropertiesItem.PropertyTypes.VARIABLE,
@@ -95,7 +111,12 @@ namespace ImageExists
         }
         public string TemplatePath { get; set; }
 
+        public double Threshold { get; set; } = 0.80;
+
+        public bool Grayscale { get; set; } = true;
+
         public bool Result { get; private set; }
+
         [ValidateReturnScript(DataType = typeof(bool))]
         public string ResultVariable { get; set; }
 
@@ -126,6 +147,29 @@ namespace ImageExists
                     TemplatePath,
                     nameof(TemplatePath),
                     sd) as string;
+
+                double resolvedThreshold = Convert.ToDouble(
+                    GetPropertyValue(
+                        Threshold.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        nameof(Threshold),
+                        sd),
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+
+                bool resolvedGrayscale = Convert.ToBoolean(
+                    GetPropertyValue(
+                        Grayscale.ToString(),
+                        nameof(Grayscale),
+                        sd)
+                );
+
+                if (resolvedThreshold < 0.0 || resolvedThreshold > 1.0)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(Threshold),
+                        "Threshold must be between 0.0 and 1.0."
+                    );
+                }
 
                 if (string.IsNullOrWhiteSpace(resolvedTemplatePath))
                 {
@@ -200,6 +244,14 @@ namespace ImageExists
 
                     await matcherInput.WriteLineAsync(resolvedTemplatePath)
                         .ConfigureAwait(false);
+
+                    await matcherInput.WriteLineAsync(
+                        resolvedThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    ).ConfigureAwait(false);
+
+                    await matcherInput.WriteLineAsync(
+                        resolvedGrayscale.ToString()
+                    ).ConfigureAwait(false);
 
                     await matcherInput.FlushAsync().ConfigureAwait(false);
 
